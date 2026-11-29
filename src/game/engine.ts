@@ -162,6 +162,7 @@ export class GameEngine {
   private disposed = false;
   private frameId = 0;
   private resizeObserver: ResizeObserver | null = null;
+  private orientationTimer: number | null = null;
   private decorativeRotators: THREE.Object3D[] = [];
 
   constructor(container: HTMLElement, onHudChange: (snapshot: HudSnapshot) => void) {
@@ -182,7 +183,9 @@ export class GameEngine {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.02;
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 900;
+    const isMobile =
+      typeof window !== 'undefined' &&
+      (Math.min(window.innerWidth, window.innerHeight) < 768 || window.innerWidth < 900);
     const maxDpr = this.isSoftwareGl ? 1 : isMobile ? 1.5 : 2;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
@@ -1142,10 +1145,25 @@ export class GameEngine {
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
     this.resizeObserver.observe(this.container);
     window.addEventListener('resize', this.handleResize);
+    window.addEventListener('orientationchange', this.handleOrientationChange);
+    window.visualViewport?.addEventListener('resize', this.handleResize);
   }
 
   private handleContextLost = (e: Event) => {
     e.preventDefault();
+  };
+
+  private handleOrientationChange = () => {
+    this.handleResize();
+    if (this.orientationTimer !== null) {
+      window.clearTimeout(this.orientationTimer);
+    }
+    this.orientationTimer = window.setTimeout(() => {
+      this.orientationTimer = null;
+      if (!this.disposed) {
+        this.handleResize();
+      }
+    }, 180);
   };
 
   private handleResize = () => {
@@ -1155,7 +1173,7 @@ export class GameEngine {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
     this.composer.setSize(w, h);
-    const isMobile = w < 900;
+    const isMobile = Math.min(w, h) < 768 || w < 900;
     const bloomResX = isMobile || this.isSoftwareGl ? Math.max(1, Math.floor(w / 2)) : w;
     const bloomResY = isMobile || this.isSoftwareGl ? Math.max(1, Math.floor(h / 2)) : h;
     this.bloomPass.resolution.set(bloomResX, bloomResY);
@@ -1799,7 +1817,13 @@ export class GameEngine {
     window.removeEventListener('pointermove', this.handlePointerMove);
     window.removeEventListener('pointerup', this.handlePointerUp);
     window.removeEventListener('pointercancel', this.handlePointerUp);
+    if (this.orientationTimer !== null) {
+      window.clearTimeout(this.orientationTimer);
+      this.orientationTimer = null;
+    }
     window.removeEventListener('resize', this.handleResize);
+    window.removeEventListener('orientationchange', this.handleOrientationChange);
+    window.visualViewport?.removeEventListener('resize', this.handleResize);
     this.resizeObserver?.disconnect();
 
     const dom = this.renderer.domElement;

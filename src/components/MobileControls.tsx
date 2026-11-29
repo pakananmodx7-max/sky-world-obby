@@ -1,12 +1,14 @@
 import React, { useRef, useState } from 'react';
 
 interface MobileControlsProps {
+  visible: boolean;
   onMove: (mx: number, mz: number) => void;
   onJump: (held: boolean) => void;
   onSprint: (held: boolean) => void;
 }
 
 export const MobileControls: React.FC<MobileControlsProps> = ({
+  visible,
   onMove,
   onJump,
   onSprint,
@@ -19,12 +21,13 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
   const [jumpActive, setJumpActive] = useState(false);
   const [sprintLocked, setSprintLocked] = useState(false);
 
-  const maxRadius = 42;
+  if (!visible) return null;
 
   const updateJoystick = (clientX: number, clientY: number) => {
     const el = baseRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
+    const maxRadius = Math.max(26, Math.min(44, rect.width * 0.34));
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     let dx = clientX - cx;
@@ -87,7 +90,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
   return (
     <div
       data-testid="mobile-controls"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between px-5 pb-6 sm:px-8 sm:pb-7 lg:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))] sm:pb-[max(1.75rem,env(safe-area-inset-bottom))] short-landscape:pl-[max(1.25rem,env(safe-area-inset-left))] short-landscape:pr-[max(1.25rem,env(safe-area-inset-right))] short-landscape:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       {/* Bottom-Left: Virtual Joystick */}
       <div
@@ -98,11 +101,11 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
         onPointerCancel={handleJoyEnd}
         role="application"
         aria-label="Movement joystick"
-        className="pointer-events-auto relative flex h-32 w-32 touch-none items-center justify-center rounded-full border-2 border-white/45 bg-[#0f2342]/45 shadow-lg"
+        className="pointer-events-auto relative flex h-32 w-32 short-landscape:h-24 short-landscape:w-24 touch-none items-center justify-center rounded-full border-2 border-white/45 bg-[#0f2342]/45 shadow-lg"
       >
-        <div className="h-14 w-14 rounded-full border border-white/25" />
+        <div className="h-14 w-14 short-landscape:h-10 short-landscape:w-10 rounded-full border border-white/25" />
         <div
-          className="absolute h-14 w-14 rounded-full border-2 border-white bg-white/85 shadow-md"
+          className="absolute h-14 w-14 short-landscape:h-10 short-landscape:w-10 rounded-full border-2 border-white bg-white/85 shadow-md"
           style={{
             transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)`,
           }}
@@ -110,13 +113,13 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
       </div>
 
       {/* Bottom-Right: Sprint Toggle + Jump Button */}
-      <div className="pointer-events-auto flex items-end gap-3.5">
+      <div className="pointer-events-auto flex items-end gap-3.5 short-landscape:gap-2.5">
         <button
           type="button"
           onPointerDown={toggleSprint}
           aria-pressed={sprintLocked}
           aria-label={sprintLocked ? 'Disable sprint' : 'Enable sprint'}
-          className={`font-display flex h-14 w-14 touch-none items-center justify-center rounded-full border-2 text-xs font-extrabold tracking-wide shadow-lg transition-transform active:scale-95 ${
+          className={`font-display flex h-14 w-14 short-landscape:h-12 short-landscape:w-12 touch-none items-center justify-center rounded-full border-2 text-xs short-landscape:text-[11px] font-extrabold tracking-wide shadow-lg transition-transform active:scale-95 ${
             sprintLocked
               ? 'border-[#fef08a] bg-[#f59e0b] text-[#0f172a]'
               : 'border-white/45 bg-[#0f2342]/75 text-white'
@@ -131,7 +134,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
           onPointerUp={handleJumpEnd}
           onPointerCancel={handleJumpEnd}
           aria-label="Jump"
-          className={`font-display flex h-20 w-20 touch-none items-center justify-center rounded-full border-3 border-white/80 text-sm font-black tracking-wide text-white shadow-[0_6px_0_rgba(12,30,66,0.5)] transition-transform ${
+          className={`font-display flex h-20 w-20 short-landscape:h-16 short-landscape:w-16 touch-none items-center justify-center rounded-full border-3 border-white/80 text-sm short-landscape:text-xs font-black tracking-wide text-white shadow-[0_6px_0_rgba(12,30,66,0.5)] transition-transform ${
             jumpActive ? 'scale-92 bg-[#16a34a]' : 'bg-[#22c55e]/90'
           }`}
         >

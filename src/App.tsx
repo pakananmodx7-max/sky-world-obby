@@ -37,13 +37,22 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     const checkTouch = () => {
+      const coarsePointer =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(pointer: coarse)').matches;
       const touch =
         typeof window !== 'undefined' &&
-        ('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth < 1024);
+        ('ontouchstart' in window ||
+          navigator.maxTouchPoints > 0 ||
+          coarsePointer ||
+          Math.min(window.innerWidth, window.innerHeight) < 768 ||
+          window.innerWidth < 1024);
       setIsTouchDevice(touch);
     };
     checkTouch();
     window.addEventListener('resize', checkTouch);
+    window.addEventListener('orientationchange', checkTouch);
 
     const mountEl = canvasMountRef.current;
     if (!mountEl) return;
@@ -72,6 +81,7 @@ export const App: React.FC = () => {
 
     return () => {
       window.removeEventListener('resize', checkTouch);
+      window.removeEventListener('orientationchange', checkTouch);
       engine.dispose();
       engineRef.current = null;
     };
@@ -107,6 +117,7 @@ export const App: React.FC = () => {
             onRespawn={() => engineRef.current?.respawnAtCheckpoint()}
           />
           <MobileControls
+            visible={isTouchDevice}
             onMove={(mx, mz) => engineRef.current?.setVirtualMove(mx, mz)}
             onJump={(held) => engineRef.current?.setVirtualJump(held)}
             onSprint={(held) => engineRef.current?.setVirtualSprint(held)}

@@ -20,7 +20,7 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
   const stageLabel = savedStage > 20 ? `Endless ${savedStage - 20}` : `Stage ${savedStage < 10 ? `0${savedStage}` : savedStage}`;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-5 sm:p-8">
+    <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] sm:p-8 short-landscape:pt-[max(0.65rem,env(safe-area-inset-top))] short-landscape:pb-[max(0.65rem,env(safe-area-inset-bottom))] short-landscape:pl-[max(1rem,env(safe-area-inset-left))] short-landscape:pr-[max(1rem,env(safe-area-inset-right))]">
       {/* Top-right sound toggle */}
       <div className="flex justify-end">
         <button
@@ -49,10 +49,10 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
       </div>
 
       {/* Title Lockup & Action Buttons positioned cleanly over upper-middle sky space */}
-      <div className="mx-auto flex w-full max-w-xl flex-col items-center text-center -mt-12 sm:-mt-16">
+      <div className="mx-auto flex w-full max-w-xl flex-col items-center text-center -mt-12 sm:-mt-16 short-landscape:-mt-4">
         <svg
           viewBox="0 0 560 156"
-          className="w-[310px] sm:w-[460px] drop-shadow-[0_10px_22px_rgba(12,30,66,0.45)]"
+          className="w-[310px] sm:w-[460px] short-landscape:w-[295px] drop-shadow-[0_10px_22px_rgba(12,30,66,0.45)]"
           role="img"
           aria-label="SKY WORLD — Infinite Obby Adventure"
         >
@@ -109,7 +109,7 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
         </svg>
 
         {/* Primary Action CTAs */}
-        <div className="pointer-events-auto mt-6 flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
+        <div className="pointer-events-auto mt-6 short-landscape:mt-3 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 short-landscape:flex-row short-landscape:gap-3">
           {hasSave && (
             <button
               type="button"
@@ -118,7 +118,7 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
                 e.currentTarget.blur();
                 onContinue();
               }}
-              className="font-display flex min-w-[210px] items-center justify-center gap-2.5 rounded-2xl border-2 border-[#bbf7d0] bg-[#16a34a] px-7 py-3.5 text-lg font-extrabold tracking-wide text-white shadow-[0_6px_0_#14532d,0_14px_28px_rgba(12,30,66,0.4)] transition-transform hover:-translate-y-0.5 active:translate-y-1 whitespace-nowrap"
+              className="font-display flex min-w-[210px] short-landscape:min-w-[180px] items-center justify-center gap-2.5 rounded-2xl border-2 border-[#bbf7d0] bg-[#16a34a] px-7 py-3.5 short-landscape:px-5 short-landscape:py-2.5 text-lg short-landscape:text-base font-extrabold tracking-wide text-white shadow-[0_6px_0_#14532d,0_14px_28px_rgba(12,30,66,0.4)] transition-transform hover:-translate-y-0.5 active:translate-y-1 whitespace-nowrap"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
                 <polygon points="6,4 20,12 6,20" />
@@ -134,7 +134,7 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
               e.currentTarget.blur();
               onPlay();
             }}
-            className={`font-display flex min-w-[190px] items-center justify-center gap-2.5 rounded-2xl border-2 px-8 py-3.5 text-lg font-extrabold tracking-wide shadow-[0_6px_0_#0c2a54,0_14px_28px_rgba(12,30,66,0.38)] transition-transform hover:-translate-y-0.5 active:translate-y-1 whitespace-nowrap ${
+            className={`font-display flex min-w-[190px] short-landscape:min-w-[165px] items-center justify-center gap-2.5 rounded-2xl border-2 px-8 py-3.5 short-landscape:px-6 short-landscape:py-2.5 text-lg short-landscape:text-base font-extrabold tracking-wide shadow-[0_6px_0_#0c2a54,0_14px_28px_rgba(12,30,66,0.38)] transition-transform hover:-translate-y-0.5 active:translate-y-1 whitespace-nowrap ${
               hasSave
                 ? 'border-white/50 bg-[#0f2b52]/90 text-white hover:bg-[#163a6e]'
                 : 'border-[#fef08a] bg-[#f59e0b] text-[#0f172a] hover:bg-[#fbbf24]'
@@ -150,7 +150,7 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
 
       {/* Flat borderless bottom control hint */}
       <div className="mx-auto text-center">
-        <p className="hud-text-stroke text-xs font-semibold tracking-wide text-white/95 sm:text-sm">
+        <p className="hud-text-stroke text-xs font-semibold tracking-wide text-white/95 sm:text-sm short-landscape:text-[11px]">
           WASD Move · Space Jump · Shift Sprint · Drag Look · Scroll Zoom · R Respawn · Esc Pause
         </p>
       </div>
